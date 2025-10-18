@@ -45,7 +45,7 @@ Before running this application, make sure you have:
 
 ```bash
 # Navigate to the project directory
-cd crm-app
+cd crmApp
 
 # Install dependencies
 npm install
