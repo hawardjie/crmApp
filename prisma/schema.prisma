@@ -1,0 +1,78 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Contact {
+  id          String   @id @default(cuid())
+  firstName   String
+  lastName    String
+  email       String   @unique
+  phone       String?
+  jobTitle    String?
+  company     Company? @relation(fields: [companyId], references: [id])
+  companyId   String?
+  tags        String?  // JSON string for simplicity
+  notes       String?
+  deals       Deal[]
+  activities  Activity[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Company {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  website     String?
+  industry    String?
+  size        String?
+  location    String?
+  contacts    Contact[]
+  deals       Deal[]
+  activities  Activity[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Deal {
+  id          String    @id @default(cuid())
+  title       String
+  value       Float?
+  stage       String    @default("prospect")
+  probability Int       @default(0)
+  contact     Contact?  @relation(fields: [contactId], references: [id])
+  contactId   String?
+  company     Company?  @relation(fields: [companyId], references: [id])
+  companyId   String?
+  closeDate   DateTime?
+  description String?
+  activities  Activity[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Activity {
+  id          String    @id @default(cuid())
+  type        String    // email, call, meeting, note
+  subject     String
+  description String?
+  date        DateTime  @default(now())
+  contact     Contact?  @relation(fields: [contactId], references: [id])
+  contactId   String?
+  company     Company?  @relation(fields: [companyId], references: [id])
+  companyId   String?
+  deal        Deal?     @relation(fields: [dealId], references: [id])
+  dealId      String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
