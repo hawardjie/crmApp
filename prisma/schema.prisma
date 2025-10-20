@@ -26,6 +26,7 @@ model Contact {
   notes       String?
   deals       Deal[]
   activities  Activity[]
+  tasks       Task[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
@@ -40,6 +41,7 @@ model Company {
   contacts    Contact[]
   deals       Deal[]
   activities  Activity[]
+  tasks       Task[]
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 }
@@ -57,13 +59,14 @@ model Deal {
   closeDate   DateTime?
   description String?
   activities  Activity[]
+  tasks       Task[]
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 }
 
 model Activity {
   id          String    @id @default(cuid())
-  type        String    // email, call, meeting, note
+  type        String    // email, call, meeting, note, status_change
   subject     String
   description String?
   date        DateTime  @default(now())
@@ -75,4 +78,22 @@ model Activity {
   dealId      String?
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
+}
+
+model Task {
+  id          String    @id @default(cuid())
+  title       String
+  description String?
+  dueDate     DateTime?
+  priority    String    @default("medium") // low, medium, high
+  status      String    @default("pending") // pending, in_progress, completed
+  contact     Contact?  @relation(fields: [contactId], references: [id])
+  contactId   String?
+  company     Company?  @relation(fields: [companyId], references: [id])
+  companyId   String?
+  deal        Deal?     @relation(fields: [dealId], references: [id])
+  dealId      String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  completedAt DateTime?
 }
